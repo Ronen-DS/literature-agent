@@ -10,7 +10,7 @@ neoantigens, T-cell receptors, and T-cell based cancer immunotherapy.
 ## The problem
 
 A thorough literature review takes a researcher one to three weeks. Most of that
-time is not writing. It is retrieval and triage: building searches that find the
+time is not writing. It is retrieval and screening: building searches that find the
 right papers without drowning in irrelevant ones, reading hundreds of abstracts
 to decide what matters, tracking which paper said what, and keeping the citations
 straight. The writing is the last and smallest part.
@@ -18,7 +18,7 @@ straight. The writing is the last and smallest part.
 Large language models are good at exactly the judgment-heavy middle of that
 process, and catastrophically bad at the bookkeeping: they invent plausible
 papers, misattribute findings, and produce citations that do not exist. A review
-with one fabricated reference is worse than no review, because it has to be
+with one false reference is worse than no review, because it has to be
 checked line by line anyway.
 
 This project is an attempt to get the speed without the fabrication, by splitting
