@@ -41,6 +41,11 @@ fill a gap from memory.
 - If the question above is empty, stop and ask the user for one.
 - Restate it in one sentence and check it against the research scope in
   CLAUDE.md. If it falls outside the scope, stop and say why.
+- **Custom scope:** if the question names a scope file (e.g.
+  `scopes/<name>.md`), check against that file instead, and pass it to the
+  screener in step 3. It may also set filter values (`screen.py`
+  `--years-back`, `--min-citations`, `--recent-months`) and a word range
+  (`check_refs.py --min-words/--max-words`); use exactly those.
 - Choose a short kebab-case topic label for the file names, e.g.
   `neoantigen-presentation`.
 

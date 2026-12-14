@@ -106,3 +106,19 @@ After each search:
    of truth. Never cite a paper that isn't in a results file.
 4. If evidence looks thin, run another search with different synonyms rather
    than filling gaps from memory.
+
+## Author-based questions
+
+When the question is about one researcher's own work, search by full author
+name with a date range, then keep only papers where they hold a key position:
+
+```
+python .claude/skills/pubmed-search/search.py "Bock Christoph[Full Author Name]" --mindate 2022 --max 200 --topic bock-author
+python .claude/skills/pubmed-search/author_filter.py results/<date>_bock-author.json "Bock C"
+```
+
+`author_filter.py` keeps papers where the author is first, second,
+second-to-last or last (narrow with `--positions first,last`), sorts them
+newest first, and saves `results/<same name>_author.json`, which `screen.py`
+reads as usual. Common names can match more than one person: check that the
+papers' topics fit together, and say so if some look like a different person.

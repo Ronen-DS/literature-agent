@@ -13,6 +13,10 @@ The decisions file looks like this (one entry per PMID):
   }
 
 Output: results/X_screened.csv, sorted by journal metric (highest first).
+
+When a run uses its own scope file with different subtopics, list them
+(comma-separated; "other" is always allowed):
+  python .claude/skills/paper-screening/make_csv.py X_filtered.json X_decisions.json --subtopics "CRISPR screening,epigenomics"
 """
 
 import argparse
@@ -24,6 +28,7 @@ from pathlib import Path
 
 # Allowed values, so typos are caught before they end up in the CSV
 DECISIONS = {"include", "exclude", "maybe"}
+# Default subtopics (the CLAUDE.md scope); --subtopics replaces them for one run
 SUBTOPICS = {"immunopeptidomics", "neoantigen prediction", "TCR identification",
              "immunotherapy", "other"}
 STUDY_TYPES = {"original research", "review", "method/tool", "clinical"}
@@ -36,7 +41,16 @@ def main():
     parser = argparse.ArgumentParser(description="Merge screening decisions into a CSV.")
     parser.add_argument("filtered_file", help="results/X_filtered.json from screen.py")
     parser.add_argument("decisions_file", help="results/X_decisions.json")
+    parser.add_argument("--subtopics",
+                        help='comma-separated allowed subtopics, e.g. "CRISPR screening,epigenomics" '
+                             "(default: the CLAUDE.md subtopics; 'other' is always allowed)")
     args = parser.parse_args()
+
+    # Which subtopic labels are valid for this run
+    if args.subtopics:
+        allowed_subtopics = {s.strip() for s in args.subtopics.split(",") if s.strip()} | {"other"}
+    else:
+        allowed_subtopics = SUBTOPICS
 
     with open(args.filtered_file, encoding="utf-8") as f:
         papers = json.load(f)["papers"]
@@ -52,7 +66,7 @@ def main():
             continue
         if d.get("decision") not in DECISIONS:
             problems.append(f"{paper['pmid']}: bad decision {d.get('decision')!r}")
-        if d.get("subtopic") not in SUBTOPICS:
+        if d.get("subtopic") not in allowed_subtopics:
             problems.append(f"{paper['pmid']}: bad subtopic {d.get('subtopic')!r}")
         if d.get("study_type") not in STUDY_TYPES:
             problems.append(f"{paper['pmid']}: bad study type {d.get('study_type')!r}")

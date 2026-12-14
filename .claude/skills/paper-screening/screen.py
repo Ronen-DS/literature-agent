@@ -19,6 +19,9 @@ Run from the project folder:
 
 Several searches screened together as one set (use --out to name the output):
   python .claude/skills/paper-screening/screen.py results/a.json results/b.json --out my-topic
+
+Change the filters for one run (defaults are the SETTINGS below):
+  python .claude/skills/paper-screening/screen.py results/a.json --min-citations 0 --years-back 4
 """
 
 import argparse
@@ -33,7 +36,8 @@ import requests
 from dotenv import load_dotenv
 
 # ---------------------------------------------------------------------------
-# SETTINGS - change these to make the screen stricter or looser
+# SETTINGS - the defaults. Override them for one run with --years-back,
+# --min-citations and --recent-months instead of editing them here.
 # ---------------------------------------------------------------------------
 YEARS_BACK = 5             # keep papers published in this calendar year or the 5 before it
 MIN_CITATIONS = 50         # minimum iCite citation count to keep a paper...
@@ -205,6 +209,13 @@ def main():
                         help="one or more files, e.g. results/2026-11-04_my-topic.json")
     parser.add_argument("--out", help="short label for the output file name "
                                       "(default: taken from the first input file)")
+    parser.add_argument("--years-back", type=int, default=YEARS_BACK,
+                        help=f"keep this calendar year and N years before it (default {YEARS_BACK})")
+    parser.add_argument("--min-citations", type=int, default=MIN_CITATIONS,
+                        help=f"minimum iCite citations; 0 turns the filter off (default {MIN_CITATIONS})")
+    parser.add_argument("--recent-months", type=int, default=RECENT_MONTHS_EXEMPT,
+                        help="papers newer than this many months skip the citation filter "
+                             f"(default {RECENT_MONTHS_EXEMPT})")
     args = parser.parse_args()
 
     load_dotenv(PROJECT_DIR / ".env")  # reads OPENALEX_API_KEY from .env if present
@@ -217,7 +228,7 @@ def main():
               f"({duplicates} duplicate{'s' if duplicates > 1 else ''} removed)")
 
     # --- Step 1: publication age ---
-    first_year = date.today().year - YEARS_BACK
+    first_year = date.today().year - args.years_back
     papers_recent_enough = [p for p in papers if p["year"] and int(p["year"]) >= first_year]
     removed_age = len(papers) - len(papers_recent_enough)
     print(f"Step 1 - published {first_year} or later: removed {removed_age}, "
@@ -225,17 +236,17 @@ def main():
 
     # --- Step 2: citations ---
     counts = get_citation_counts([p["pmid"] for p in papers_recent_enough])
-    exempt_after = months_ago(RECENT_MONTHS_EXEMPT)
+    exempt_after = months_ago(args.recent_months)
     kept, exempted = [], 0
     for paper in papers_recent_enough:
         paper["citations"] = counts.get(paper["pmid"], 0)  # not in iCite yet = 0
-        if paper["citations"] >= MIN_CITATIONS:
+        if paper["citations"] >= args.min_citations:
             kept.append(paper)
         elif published_on(paper) >= exempt_after:
             kept.append(paper)
             exempted += 1
     removed_citations = len(papers_recent_enough) - len(kept)
-    print(f"Step 2 - at least {MIN_CITATIONS} citations, or published since {exempt_after}: "
+    print(f"Step 2 - at least {args.min_citations} citations, or published since {exempt_after}: "
           f"removed {removed_citations}, {len(kept)} left "
           f"({exempted} of them kept only because they are recent)")
 
@@ -253,8 +264,9 @@ def main():
         "source_files": [str(p) for p in input_paths],
         "queries": queries,
         "screened_on": date.today().isoformat(),
-        "settings": {"YEARS_BACK": YEARS_BACK, "MIN_CITATIONS": MIN_CITATIONS,
-                     "RECENT_MONTHS_EXEMPT": RECENT_MONTHS_EXEMPT},
+        # Record the values actually used, so the run can be repeated
+        "settings": {"YEARS_BACK": args.years_back, "MIN_CITATIONS": args.min_citations,
+                     "RECENT_MONTHS_EXEMPT": args.recent_months},
         "counts": {"loaded": len(papers), "duplicates_removed": duplicates,
                    "removed_by_age": removed_age,
                    "removed_by_citations": removed_citations,

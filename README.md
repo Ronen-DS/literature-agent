@@ -108,6 +108,23 @@ needs refining or a review needs rewriting from an existing screening CSV.
 
 See [`examples/`](examples/) for a complete run with real numbers.
 
+### Changing the settings for one run
+
+The defaults suit a full topic review, but each can be changed for a single
+run without editing any script:
+
+| Setting | Default | Option |
+|---|---|---|
+| Research scope | `CLAUDE.md` | a scope file, e.g. `scopes/<name>.md`, given to the screener |
+| Subtopic labels | the CLAUDE.md ones | `make_csv.py --subtopics "a,b,c"` |
+| Date window | this year + 5 before | `screen.py --years-back N` |
+| Citation filter | ≥50 iCite citations | `screen.py --min-citations N` (0 = off), `--recent-months N` |
+| Review length | 3,000–5,000 words | `check_refs.py --min-words N --max-words N` |
+| Author's own papers | — | `author_filter.py <results> "Bock C"`: keeps papers where the author is 1st, 2nd, 2nd-to-last or last |
+
+With no options given, every script behaves exactly as before. The citation
+checks (every cited PMID retrieved and screened `include`) do not change.
+
 ## Design choices
 
 **Scripts for exact steps, the model for judgment.** Anything with a correct
@@ -188,9 +205,10 @@ Stated plainly, because they bound what the output is worth.
 - **Requires Claude Code.** The pipeline is built on Claude Code's skills,
   subagents and hooks. The Python scripts run standalone, but the orchestration
   and judgment steps do not.
-- **One domain at a time.** The research scope in `CLAUDE.md` is specific to
-  immunopeptidomics and neoantigen biology. Other fields need that file rewritten
-  and the suggested search vocabulary replaced.
+- **One default domain.** The research scope in `CLAUDE.md` is specific to
+  immunopeptidomics and neoantigen biology. A run can use its own scope file
+  instead (see "Changing the settings for one run"); a permanent switch to
+  another field means rewriting that file's scope and search vocabulary.
 
 ## Cost and run time
 
@@ -228,7 +246,7 @@ shared daily budget without a key.
   agents/screener.md         least-privilege screening subagent
   skills/
     lit-review/              /lit-review — runs the whole pipeline
-    pubmed-search/           query construction + search.py
+    pubmed-search/           query construction + search.py, author_filter.py
     paper-screening/         screen.py (filters, metrics), make_csv.py
     review-writing/          prepare.py, number_refs.py, check_refs.py,
                              check_citations.py, make_docx.py

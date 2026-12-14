@@ -121,6 +121,10 @@ paper, a preprint whose published version exists, an in-text `[n]` with no
 reference (or the reverse), numbering out of first-appearance order, and a word
 count outside 3,000-5,000.
 
+If the user asked for a different length (e.g. a short summary of a few
+papers), pass the agreed range with `--min-words N --max-words N` and say so in
+the report. Never change the range just to make a draft pass.
+
 Fix every problem and run it again until it passes. Do not hand over a draft
 that fails this check, and never change the script to make a draft pass.
 

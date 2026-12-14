@@ -38,8 +38,12 @@ The script:
 4. Prints how many papers were removed at each step and saves the kept papers
    to `results/<file>_filtered.json` (or `<today>_<out>_filtered.json`).
 
-The thresholds are settings at the top of `screen.py`. Check the "Matched by
-name" lines it prints: a name match can pick the wrong journal.
+The thresholds default to the settings at the top of `screen.py`. Change them
+for one run with `--years-back N`, `--min-citations N` (0 turns the filter
+off) and `--recent-months N`, rather than editing the script. Use these only
+when the user asks, or the question needs it (e.g. older foundational work, or
+an author's recent papers); say so in the report. Check the "Matched by name"
+lines it prints: a name match can pick the wrong journal.
 
 Notes:
 - iCite counts only citations from PubMed papers, so counts are lower than
@@ -54,6 +58,11 @@ Notes:
 Read `results/<file>_filtered.json`. For **every** paper, read the title and
 abstract and judge it against the research scope in CLAUDE.md. Base each
 judgement on the abstract only, not on what you remember about the paper.
+
+**Custom scope:** if the run has a scope file (e.g. `scopes/<name>.md`), it
+replaces the CLAUDE.md research scope for this run, and its subtopic labels
+replace the ones below. The CLAUDE.md accuracy rules still apply. Pass those
+labels to `make_csv.py` with `--subtopics` in step 3.
 
 For each paper record:
 - **decision**: `include` (clearly within scope), `exclude` (out of scope, e.g.

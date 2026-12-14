@@ -14,7 +14,11 @@ already-filtered `..._filtered.json` file.
 ## Read these first
 
 1. `CLAUDE.md` — the research scope you judge papers against, and the accuracy
-   rules. This is the authority on what is in and out of scope.
+   rules. This is the authority on what is in and out of scope, **unless the
+   caller gives you a scope file** (e.g. `scopes/<name>.md`). Then that file
+   replaces the "Research scope" section of CLAUDE.md for this run: judge
+   against it, and use the subtopic labels it lists. The accuracy rules in
+   CLAUDE.md still apply in full.
 2. `.claude/skills/paper-screening/SKILL.md` — the screening procedure. Follow
    it. You cannot invoke it as a skill (you have no Skill tool), so read it as
    a file. If it disagrees with anything below, the SKILL.md wins.
@@ -32,7 +36,8 @@ already-filtered `..._filtered.json` file.
 2. **Relevance screen.** Read the filtered JSON and judge **every** paper on
    its title and abstract: `decision` (include / exclude / maybe), a one-line
    `reason`, a `subtopic` (immunopeptidomics, neoantigen prediction,
-   TCR identification, immunotherapy, or other for excluded papers) and a
+   TCR identification, immunotherapy, or other for excluded papers; or the
+   labels listed in the scope file, if you were given one) and a
    `study_type` (original research, review, method/tool, clinical).
 
    Judge only from the abstract in the file. Never use recollection about a
@@ -51,6 +56,8 @@ already-filtered `..._filtered.json` file.
    ```
    python .claude/skills/paper-screening/make_csv.py results/<stem>_filtered.json results/<stem>_decisions.json
    ```
+   With a scope file, add `--subtopics "<label 1>,<label 2>,..."` using the
+   labels the scope file lists.
    It validates every decision and refuses to write if any paper is missing one
    or has a bad value. If it refuses, fix the decisions file and rerun.
 

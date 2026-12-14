@@ -10,6 +10,9 @@ This is the guard against invented references. It checks that:
 Run from the project folder:
   python .claude/skills/review-writing/check_refs.py results/draft.md results/<...>_screened.csv
 
+For a shorter piece (e.g. a summary), change the word-count range:
+  python .claude/skills/review-writing/check_refs.py draft.md <csv> --min-words 800 --max-words 1800
+
 It prints PROBLEMS or "All checks passed" and exits non-zero if anything failed.
 """
 
@@ -22,6 +25,7 @@ from prepare import find_duplicate_pairs, load_csv
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+# Default word-count range for a full narrative review (change with --min-words / --max-words)
 MIN_WORDS = 3000
 MAX_WORDS = 5000
 
@@ -79,6 +83,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("draft", help="The review draft (markdown)")
     parser.add_argument("csv_path", help="results/<date>_<topic>_screened.csv")
+    parser.add_argument("--min-words", type=int, default=MIN_WORDS,
+                        help=f"minimum body word count (default {MIN_WORDS})")
+    parser.add_argument("--max-words", type=int, default=MAX_WORDS,
+                        help=f"maximum body word count (default {MAX_WORDS})")
     args = parser.parse_args()
 
     text = Path(args.draft).read_text(encoding="utf-8")
@@ -146,8 +154,8 @@ def main():
 
     # 4. Word count of the body (references excluded).
     words = len(re.findall(r"\b[\w'-]+\b", body))
-    if not MIN_WORDS <= words <= MAX_WORDS:
-        problems.append(f"Body is {words} words; target is {MIN_WORDS}-{MAX_WORDS}.")
+    if not args.min_words <= words <= args.max_words:
+        problems.append(f"Body is {words} words; target is {args.min_words}-{args.max_words}.")
 
     print(f"Body word count: {words}")
     print(f"References: {len(references)}; distinct in-text citations: {len(cited)}")
