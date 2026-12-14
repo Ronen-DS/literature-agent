@@ -6,7 +6,8 @@
       "Bash(python .claude/skills/pubmed-search/search.py:*)",
       "Bash(python .claude/skills/paper-screening/screen.py:*)",
       "Bash(python .claude/skills/paper-screening/make_csv.py:*)",
-      "Bash(python .claude/skills/review-writing/check_citations.py:*)"
+      "Bash(python .claude/skills/review-writing/check_citations.py:*)",
+      "Bash(python .claude/skills/pubmed-search/author_filter.py:*)"
     ]
   },
   "hooks": {
