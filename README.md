@@ -4,8 +4,10 @@ An AI agent that searches PubMed, screens the results for relevance, and writes 
 cited narrative literature review — with a hard guarantee that every citation
 corresponds to a paper it actually retrieved.
 
-Built for biomedical research, currently scoped to HLA immunopeptidomics,
-neoantigens, T-cell receptors, and T-cell based cancer immunotherapy.
+Built for biomedical research. Any topic covered by PubMed can be reviewed by
+giving a run its own scope file; the default scope, used when none is given,
+is HLA immunopeptidomics, neoantigens, T-cell receptors, and T-cell based
+cancer immunotherapy.
 
 ## The problem
 
@@ -102,7 +104,16 @@ Then open Claude Code in the project folder and run:
 ```
 
 That runs the whole pipeline in order and reports counts at each step, the output
-paths, and the citation-check result. The individual stages are also available on
+paths, and the citation-check result.
+
+For a topic outside the default scope, copy `scopes/TEMPLATE.md` to
+`scopes/<name>.md`, fill it in, and name it in the question:
+
+```
+/lit-review How do gut microbiome metabolites affect insulin resistance? -- use scopes/microbiome.md
+```
+
+The individual stages are also available on
 their own (`pubmed-search`, `paper-screening`, `review-writing`) when a search
 needs refining or a review needs rewriting from an existing screening CSV.
 
