@@ -251,6 +251,7 @@ shared daily budget without a key.
     review-writing/          prepare.py, number_refs.py, check_refs.py,
                              check_citations.py, make_docx.py
 CLAUDE.md                    research scope, accuracy rules, conventions
+scopes/TEMPLATE.md           template for a per-run scope file
 examples/                    a complete worked run
 requirements.txt
 ```

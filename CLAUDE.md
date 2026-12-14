@@ -11,6 +11,7 @@
 - Exclude: papers on HLA only for transplantation matching or disease-association typing, unless they involve peptide presentation or T-cell recognition.
 - Suggested search terms: immunopeptidome, HLA ligandome, MHC-bound peptides, neoantigen, neoepitope, TCR repertoire, TCR-pMHC, T cell reactivity, HLA class I, HLA class II.
 - Each review's specific question will be given in the prompt; stay within this scope.
+- Exception: a run may name a scope file in `scopes/` (see `scopes/TEMPLATE.md`). For that run it replaces this "Research scope" section only; every other section of this file still applies.
 
 ## Paper search
 - Source: PubMed / MEDLINE only, via NCBI E-utilities (esearch, efetch, esummary).

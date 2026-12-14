@@ -1,6 +1,6 @@
 ---
 name: paper-screening
-description: Screen a results JSON from pubmed-search. Filters by publication age and iCite citation counts, adds an OpenAlex journal metric (2-year mean citedness), then has Claude judge each abstract against the research scope in CLAUDE.md (include / exclude / maybe, with reason, subtopic and study type). Produces a CSV in results/ sorted by journal metric. Use after pubmed-search, before writing a review.
+description: Screen a results JSON from pubmed-search. Filters by publication age and iCite citation counts, adds an OpenAlex journal metric (2-year mean citedness), then has Claude judge each abstract against the research scope in CLAUDE.md, or a run's own scope file in scopes/ (include / exclude / maybe, with reason, subtopic and study type). Produces a CSV in results/ sorted by journal metric. Use after pubmed-search, before writing a review.
 ---
 
 # Paper screening

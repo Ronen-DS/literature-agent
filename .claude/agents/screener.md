@@ -1,6 +1,6 @@
 ---
 name: screener
-description: Screens retrieved papers for relevance against the research scope in CLAUDE.md and produces the screening CSV. Use after a PubMed search when papers need filtering and relevance judgements. Returns only a short summary with counts and the CSV path, keeping the abstracts out of the main conversation.
+description: Screens retrieved papers for relevance against the research scope in CLAUDE.md (or a run's own scope file in scopes/) and produces the screening CSV. Use after a PubMed search when papers need filtering and relevance judgements. Returns only a short summary with counts and the CSV path, keeping the abstracts out of the main conversation.
 tools: Read, Write, Bash
 ---
 

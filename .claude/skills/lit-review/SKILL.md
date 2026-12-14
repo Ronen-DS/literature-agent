@@ -56,6 +56,10 @@ query, and one or two broader ones. Each broader query keeps one concept as a
 strict anchor and widens the other (see "Recall" in that skill). Give each
 query its own `--topic`, e.g. `<label>-narrow` and `<label>-broad`.
 
+If the question is about one researcher's own papers, follow "Author-based
+questions" in that skill instead: one author search, then `author_filter.py`,
+and pass its `_author.json` file to step 2.
+
 For each query, record the query string, the total match count, how many papers
 were saved, and the results file path. If a query's match count is far too
 large or too small, adjust it as the skill says. That is normal refining, not a
@@ -71,8 +75,9 @@ metrics:
 python .claude/skills/paper-screening/screen.py results/<file-a>.json results/<file-b>.json [results/<file-c>.json] --out <label>-combined
 ```
 
-Record what it prints: loaded, duplicates removed, removed by age, removed by
-citations, kept because recent, and kept. The output is
+Add `--years-back`, `--min-citations` or `--recent-months` only if the scope
+file or the user sets them. Record what it prints: loaded, duplicates removed,
+removed by age, removed by citations, kept because recent, and kept. The output is
 `results/<today>_<label>-combined_filtered.json`.
 
 ## Step 3: Screen (screener subagent)
@@ -80,7 +85,9 @@ citations, kept because recent, and kept. The output is
 Launch the `screener` subagent with the Agent tool. Give it the path of the
 `_filtered.json` from step 2, and tell it the file is already filtered, so it
 must **not** run `screen.py` again. Also give it the review question for
-context. Tell it that the scope in CLAUDE.md is still what it judges against.
+context. Tell it what it judges against: the scope in CLAUDE.md, or the run's
+scope file if step 0 found one (give its path, and the subtopic labels to pass
+to `make_csv.py --subtopics`).
 
 It returns a short summary and the CSV path. Record the include / maybe /
 exclude totals, and confirm that the CSV
@@ -90,7 +97,8 @@ exclude totals, and confirm that the CSV
 
 Use the `review-writing` skill with the CSV from step 3 and the review question
 above. Follow **all** its steps, including:
-- `check_refs.py` must pass on the draft;
+- `check_refs.py` must pass on the draft (with `--min-words/--max-words` if
+  the scope file or the user set a different length);
 - the .docx goes to `results/<today>_<label>_review.docx`;
 - the references go to `results/<today>_<label>_references.json`. **Write this
   file with the Write tool**, so the citation hook (`check_citations.py`)
